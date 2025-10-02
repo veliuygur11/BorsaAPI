@@ -1,0 +1,6 @@
+@BorsaApi_HostAddress = http://localhost:5233
+
+GET {{BorsaApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

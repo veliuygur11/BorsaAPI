@@ -1,0 +1,58 @@
+﻿@inject ApiService api
+@using EntityLayer
+<h3>Register</h3>
+
+
+<EditForm Model="kullanıcı" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label for="Name">Name</label>
+        <InputText id="Name" @bind-Value="kullanıcı.Name" class="form-control" />
+    </div>
+    <div>
+        <label for="SurnameName">Surname</label>
+        <InputText id="Surname" @bind-Value="kullanıcı.Surname" class="form-control" />
+    </div>
+    <div>
+        <label for="Username">Username</label>
+        <InputText id="Username" @bind-Value="kullanıcı.Username" class="form-control" />
+    </div>
+    <div>
+        <label for="Mail">Mail</label>
+        <InputText id="Mail" @bind-Value="kullanıcı.Mail" class="form-control" />
+    </div>
+
+    <div>
+        <label for="Password">Password</label>
+        <InputText type="password" id="Password" @bind-Value="kullanıcı.Password" class="form-control" />
+    </div>
+
+    <div>
+        <label for="ConfirmPassword">Confirm Password</label>
+        <InputText type="password" id="ConfirmPassword" @bind-Value="confirmPassword" class="form-control" />
+    </div>
+
+    <div>
+        <button type="submit" class="btn btn-primary">Register</button>
+    </div>
+</EditForm>
+
+
+@code {
+    User kullanıcı = new User();
+    private string confirmPassword { get; set; } = "";
+    private async Task HandleSubmit()
+    {
+        if (kullanıcı.Password != confirmPassword)
+        {
+
+        }
+        else
+        {
+            await api.RegisterUserAsync(kullanıcı);
+        }
+    }
+
+}

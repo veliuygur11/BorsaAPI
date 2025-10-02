@@ -1,0 +1,21 @@
+﻿@inject IJSRuntime JS
+@using EntityLayer
+
+<h3>Hisse Detay</h3>
+<h4>@HisseDetayy.sembolisim Canlı Hisse Senedi Grafiği</h4>
+<div class="tradingview-widget-container" style="margin: auto; width: 90%; max-width: 800px;">
+    <div id="tradingview_apple"></div>
+</div>
+<p style="margin-top: 30px;">
+    Veriler <a href="https://www.tradingview.com/" target="_blank">TradingView</a>tarafından sağlanmaktadır.
+</p>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !string.IsNullOrWhiteSpace(HisseDetayy.sembolisim))
+        {
+            await JS.InvokeVoidAsync("loadTradingViewWidget", HisseDetayy.sembolisim);
+        }
+    }
+}

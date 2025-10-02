@@ -1,0 +1,76 @@
+﻿@inject ApiService api
+@using EntityLayer
+<h3>BorsaListe</h3>
+
+@if (Hisseler == null)
+{
+	<p>Loading...</p>
+}
+else
+{
+	@foreach (var item in Hisseler)
+	{
+		<div @onclick="()=>Hissesecim(item)">@item.Name</div>
+		<br />
+		<div>@item.Symbol</div>
+		<hr />
+	}
+	<button @onclick="PreviousPage" disabled="@(_pageNumber == 1)">Previous</button>
+	<button @onclick="NextPage" disabled="@(!HasMore)">Next</button>
+}
+@code {
+	List<Hisse> Hisseler;
+	private int _pageNumber = 1;
+	private int _pageSize = 20;
+	private bool HasMore = true;
+	private async void Hissesecim(Hisse hissesicm)
+	{
+		HisseDetayy.hisseid = hissesicm.HisseId;
+		HisseDetayy.sembolisim = hissesicm.Symbol;
+		await App.Current.MainPage.Navigation.PushModalAsync(new Uygulamahisse.HisseDetay());
+	}
+	protected override async Task OnInitializedAsync()
+	{
+		int userid = Preferences.Get("logged_user_id", -1);
+		var sonuc = await api.KullanıcıSorgu(userid);
+
+		if (sonuc == "false")
+		{
+			AktifAbone abone = new AktifAbone();
+			abone.Uid = userid;
+			abone.Aid = 1;
+			abone.StartDate = DateOnly.FromDateTime(DateTime.Now);
+			abone.EndDate = DateOnly.FromDateTime(DateTime.Now);
+			abone.Times = 0;
+			api.KullanıcıKayıtA(abone);
+		}
+		else
+		{
+
+		}
+		await LoadData();
+	}
+	private async Task LoadData()
+	{
+		Hisseler = await api.getlistBorsa(_pageNumber, _pageSize);
+		HasMore = Hisseler.Count == _pageSize;
+	}
+
+	private async Task NextPage()
+	{
+		if (HasMore)
+		{
+			_pageNumber++;
+			await LoadData();
+		}
+	}
+
+	private async Task PreviousPage()
+	{
+		if (_pageNumber > 1)
+		{
+			_pageNumber--;
+			await LoadData();
+		}
+	}
+}

@@ -1,0 +1,86 @@
+﻿@inject ApiService api
+@using EntityLayer
+@using System.Text.Json;
+<h3>Login</h3>
+<EditForm Model="maui" OnValidSubmit="HandleSubmit">
+	<DataAnnotationsValidator />
+	<ValidationSummary />
+	<div>
+		<label for="Username">Username</label>
+		<InputText id="Username" @bind-Value="maui.Username" class="form-control" />
+	</div>
+
+	<div>
+		<label for="Password">Password</label>
+		<InputText type="password" id="Password" @bind-Value="maui.Password" class="form-control" />
+	</div>
+	<div>
+		<button type="submit" class="btn btn-primary">Login</button>
+	</div>
+</EditForm>
+
+@code{
+	MauiLogin maui = new MauiLogin();
+	private string err_msg = "";
+	private string kullanici_kullandi_mi = "";
+	private async Task<bool> IsUserLogged()
+	{
+		string ending_time_str = Preferences.Get("SessionEndingTime", string.Empty);
+		var is_ending_time_set = DateTime.TryParse(ending_time_str, out DateTime endingTime);
+		if (is_ending_time_set == true && DateTime.Now < endingTime)
+		{
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	}
+	private async Task HandleSubmit()
+	{
+		string jsonResult = await api.LoginUserasync(maui);
+
+		if (jsonResult != null)
+		{
+			using var doc = JsonDocument.Parse(jsonResult);
+			int userid = doc.RootElement.GetProperty("result").GetInt32();
+
+			Preferences.Set("SessionEndingTime", DateTime.Now.AddYears(2).ToString());
+			Preferences.Set("logged_user_id", userid);
+
+			await App.Current.MainPage.Navigation.PushModalAsync(new Uygulamahisse.HisseListe());
+		}
+		else
+		{
+			err_msg = "username or password is incorrect";
+		}
+
+	}
+	protected override async Task OnInitializedAsync()
+	{
+		int obj = Preferences.Get("logged_user_id", -1);
+		if (obj == -1)
+		{
+			// Burada yanlışlık var, "-1" string değil, int olması lazım
+			Preferences.Set("logged_user_id", -1);
+		}
+
+		int user_id = Preferences.Get("logged_user_id", -1);
+
+		if (user_id != -1)
+		{
+			bool response = await IsUserLogged();
+
+			if (response == true)
+			{
+				await App.Current.MainPage.Navigation.PushModalAsync(new Uygulamahisse.HisseListe());
+			}
+			else
+			{
+				// Burada bir şeyler yapılabilir
+			}
+		}
+
+	}
+
+}

@@ -1,0 +1,59 @@
+﻿@page "/borsaListe"
+@using EntityLayer
+@inject ApiService service
+
+<h3>BorsaListe</h3>
+
+@if (Hisseler == null)
+{
+        <p>Loading...</p>
+}
+else
+{
+    @foreach (var item in Hisseler)
+    {
+                <div>@item.Name</div>
+                <br />
+                <div>@item.Symbol</div>
+                <hr />
+    }
+
+        <button @onclick="PreviousPage" disabled="@(_pageNumber == 1)">Previous</button>
+        <button @onclick="NextPage" disabled="@(!HasMore)">Next</button>
+}
+
+@code {
+    List<Hisse> Hisseler;
+    private int _pageNumber = 1;
+    private int _pageSize = 20;
+    private bool HasMore = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        Hisseler = await service.getlistBorsa(_pageNumber, _pageSize);
+        HasMore = Hisseler.Count == _pageSize; // Sayfa tam doluysa sonraki sayfa olabilir
+    }
+
+    private async Task NextPage()
+    {
+        if (HasMore)
+        {
+            _pageNumber++;
+            await LoadData();
+        }
+    }
+
+    private async Task PreviousPage()
+    {
+        if (_pageNumber > 1)
+        {
+            _pageNumber--;
+            await LoadData();
+        }
+    }
+}
